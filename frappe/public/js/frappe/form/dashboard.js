@@ -350,8 +350,9 @@ frappe.ui.form.Dashboard = class FormDashboard {
 			me.frm.make_new(doctype, fieldname);
 		});
 
-		// doctypes that do not set this have connections, but no map of their own
-		if ("continue_map" in this.data) {
+		// without a tab of their own, connections are above the fields, with no room for a map
+		const has_tab = this.frm.meta.fields.some((df) => df.show_dashboard);
+		if (has_tab && "continue_map" in this.data) {
 			frappe.require("connections_map.bundle.js", () => {
 				this.connections_map = new frappe.ui.form.ConnectionsMap(
 					this.frm,
