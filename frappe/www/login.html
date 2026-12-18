@@ -54,6 +54,10 @@
 		class="es-button w-full btn-login-option btn-login-with-email-link">
 		{{ _("Sign in with email link") }}</a>
 	{% endif %}
+	{% if login_with_passkey %}
+	<button type="button" class="es-button w-full btn-login-option btn-passkey-login hidden">
+		{{ _("Sign in with passkey") }}</button>
+	{% endif %}
 	{% if social_login %}
 	<div class="social-logins text-center text-base">
 		<div class="social-login-buttons flex flex-col gap-3">
@@ -219,6 +223,7 @@
 {% endblock %}
 
 {% block script %}
+{% if login_with_passkey %}{{ include_script("passkey.bundle.js") }}{% endif %}
 <script>{% include "templates/includes/login/login.js" %}</script>
 {% endblock %}
 

@@ -732,6 +732,9 @@ class User(Document):
 
 		frappe.cache.delete_key("enabled_users")
 
+		# delete passkeys
+		frappe.db.delete("User Passkey", {"user": self.name})
+
 		# delete user permissions
 		frappe.db.delete("User Permission", {"user": self.name})
 

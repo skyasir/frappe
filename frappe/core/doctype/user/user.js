@@ -128,6 +128,7 @@ frappe.ui.form.on("User", {
 			frm.toggle_display(["sb1", "sb3", "modules_access"], true);
 		}
 		frm.trigger("setup_impersonation");
+		frm.trigger("render_passkeys");
 
 		if (!frm.is_new()) {
 			if (has_access_to_edit_user()) {
@@ -314,6 +315,97 @@ frappe.ui.form.on("User", {
 			frm.dirty();
 		}
 		frm.trigger("time_zone");
+	},
+	render_passkeys: async function (frm) {
+		if (frm.is_new() || !frappe.defaults.is_enabled("login_with_passkey")) return;
+
+		const user = frm.doc.name;
+		const [passkeys] = await Promise.all([
+			frappe.xcall("frappe.passkey.get_passkeys", { user }, "GET"),
+			frappe.require("passkey.bundle.js"),
+		]);
+		if (frm.doc.name !== user) return;
+
+		const $list = $('<div class="flex flex-col items-start gap-3 mb-4">');
+		const run = async (action, message) => {
+			try {
+				await action();
+				frappe.show_alert({ message, indicator: "green" });
+				frm.trigger("render_passkeys");
+			} catch (error) {
+				const text = frappe.passkey.get_error_message(error);
+				if (text) frappe.show_alert({ message: text, indicator: "orange" });
+			}
+		};
+		const ask_name = (title, value, action) =>
+			frappe.prompt(
+				{
+					fieldname: "device_name",
+					fieldtype: "Data",
+					label: __("Device Name"),
+					default: value,
+					reqd: 1,
+				},
+				(values) => action(values.device_name),
+				title
+			);
+
+		for (const { name, device_name, last_used_on } of passkeys) {
+			const last_used = last_used_on
+				? __("Last used {0}", [frappe.datetime.prettyDate(last_used_on)])
+				: __("Never used");
+			$(`<div class="flex items-center justify-between gap-3 w-full">
+				<div>
+					<div class="passkey-name"></div>
+					<div class="text-muted small">${last_used}</div>
+				</div>
+				<div class="flex gap-2">
+					<button type="button" class="es-button btn-rename">${__("Rename")}</button>
+					<button type="button" class="es-button btn-remove">${__("Remove")}</button>
+				</div>
+			</div>`)
+				.appendTo($list)
+				.find(".passkey-name")
+				.text(device_name)
+				.end()
+				.on("click", ".btn-rename", () =>
+					ask_name(__("Rename Passkey"), device_name, (device_name) =>
+						run(
+							() =>
+								frappe.xcall("frappe.passkey.rename_passkey", {
+									name,
+									device_name,
+								}),
+							__("Passkey renamed")
+						)
+					)
+				)
+				.on("click", ".btn-remove", () =>
+					frappe.confirm(
+						__("Remove this passkey? It can no longer be used to sign in."),
+						() =>
+							run(
+								() => frappe.xcall("frappe.passkey.remove_passkey", { name }),
+								__("Passkey removed")
+							)
+					)
+				);
+		}
+
+		if (!passkeys.length) {
+			$('<div class="text-muted">').text(__("No passkeys yet.")).appendTo($list);
+		}
+		if (user === frappe.session.user && frappe.passkey.is_supported()) {
+			$('<button type="button" class="es-button btn-add-passkey">')
+				.text(__("Add Passkey"))
+				.appendTo($list)
+				.on("click", () =>
+					ask_name(__("Add Passkey for This Device"), "", (device_name) =>
+						run(() => frappe.passkey.register(device_name), __("Passkey added"))
+					)
+				);
+		}
+		frm.get_field("passkeys_html").$wrapper.empty().append($list);
 	},
 	validate: function (frm) {
 		if (frm.roles_editor) {

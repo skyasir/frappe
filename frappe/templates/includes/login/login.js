@@ -116,6 +116,17 @@ login.bind_events = function () {
 		$(this).find("use").attr("href", isPassword ? "#icon-eye-off" : "#icon-eye");
 	});
 
+	{% if login_with_passkey %}
+	$(".btn-passkey-login").toggleClass("hidden", !frappe.passkey.is_supported()).on("click", async function () {
+		try {
+			const args = await frappe.passkey.sign_in();
+			login.call(args, null, "/api/method/frappe.passkey.finish_login");
+		} catch (error) {
+			login.set_invalid(frappe.passkey.get_error_message(error) || {{ _("Something went wrong.") | tojson }});
+		}
+	});
+	{% endif %}
+
 	{% if ldap_settings and ldap_settings.enabled %}
 	$(".btn-ldap-login").on("click", function () {
 		var args = {};
