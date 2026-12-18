@@ -49,6 +49,7 @@
   "login_with_email_link",
   "login_with_email_link_expiry",
   "rate_limit_email_link_login",
+  "login_with_passkey",
   "brute_force_security",
   "allow_consecutive_login_attempts",
   "column_break_34",
@@ -946,12 +947,19 @@
    "fieldtype": "Int",
    "label": "Max accounts per browser",
    "non_negative": 1
+  },
+  {
+   "default": "0",
+   "description": "Allow users to log in with their fingerprint, face or device PIN instead of a password",
+   "fieldname": "login_with_passkey",
+   "fieldtype": "Check",
+   "label": "Login with passkey"
   }
  ],
  "icon": "fa fa-cog",
  "issingle": 1,
  "links": [],
- "modified": "2026-12-15 10:00:00.000000",
+ "modified": "2026-12-19 01:10:20.042303",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "System Settings",

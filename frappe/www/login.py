@@ -114,6 +114,7 @@ def get_context(context):
 	context["login_label"] = " / ".join(login_label)
 
 	context["login_with_email_link"] = frappe.get_system_settings("login_with_email_link")
+	context["login_with_passkey"] = cint(frappe.get_system_settings("login_with_passkey"))
 	context["login_link_verification"] = get_login_link_verification(
 		frappe.request.cookies.get(LOGIN_LINK_2FA_COOKIE)
 	)

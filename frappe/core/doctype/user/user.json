@@ -73,6 +73,8 @@
   "last_reset_password_key_generated_on",
   "last_password_reset_date",
   "redirect_url",
+  "passkeys_section",
+  "passkeys_html",
   "document_follow_notifications_section",
   "document_follow_notify",
   "document_follow_frequency",
@@ -896,6 +898,19 @@
    "fieldname": "form_navigation_buttons",
    "fieldtype": "Check",
    "label": "Show navigation buttons"
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval:!doc.__islocal && frappe.defaults.is_enabled('login_with_passkey')",
+   "description": "Sign in with your fingerprint, face or device PIN instead of a password.",
+   "fieldname": "passkeys_section",
+   "fieldtype": "Section Break",
+   "label": "Passkeys"
+  },
+  {
+   "fieldname": "passkeys_html",
+   "fieldtype": "HTML",
+   "label": "Passkeys HTML"
   }
  ],
  "icon": "user-round",
@@ -950,7 +965,7 @@
   }
  ],
  "make_attachments_public": 1,
- "modified": "2026-12-15 03:35:48.316362",
+ "modified": "2026-12-19 01:10:20.170309",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "User",
